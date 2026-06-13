@@ -35,7 +35,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         <div className="flex items-center gap-2 text-xl font-bold">
           <GraduationCap size={30} /> EDUSMART
         </div>
-        <button className="md:hidden" onClick={toggleSidebar}>
+        <button className="lg:hidden text-white" onClick={toggleSidebar}>
           <X size={24} />
         </button>
       </div>

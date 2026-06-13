@@ -13,19 +13,23 @@ const LoginPage = () => {
     setEmail('');
   setPassword('');
     if (role === 'Admin') {
-      setEmail('myadmin@edusmart.com');
-      setPassword('admin12345');
-    } else {
-      setEmail('myteacher@edusmart.com');
-      setPassword('teacher12345');
-    }
-  };
-
-  const handleLogin = (e) => {
+    setEmail('myadmin@edusmart.com');
+    setPassword('admin12345');
+  } else if (role === 'Teacher') {
+    setEmail('myteacher@edusmart.com');
+    setPassword('teacher12345');
+  } else {
+    // Parent credentials
+    setEmail('parent@edusmart.com');
+    setPassword('parent12345');
+  }
+};
+    const handleLogin = (e) => {
     e.preventDefault();
     localStorage.clear();
     localStorage.setItem('userRole', role);
-    window.location.href = '/dashboard';
+    // ரோலை செக் பண்ணி சரியான பக்கத்துக்கு அனுப்புங்க
+  window.location.href = '/dashboard';
   };
 
   return (
@@ -51,6 +55,11 @@ const LoginPage = () => {
             onClick={() => { setRole('Teacher'); setEmail(''); setPassword(''); }} 
             className={`flex-1 py-2 rounded-full font-medium transition ${role === 'Teacher' ? 'bg-white shadow' : 'text-gray-500'}`}
           >Teacher</button>
+          <button 
+                 type="button"
+                onClick={() => { setRole('Parent'); setEmail(''); setPassword(''); }} 
+                 className={`flex-1 py-2 rounded-full font-medium transition ${role === 'Parent' ? 'bg-white shadow' : 'text-gray-500'}`}
+               >Parent</button>
         </div>
 
         <form onSubmit={handleLogin}>

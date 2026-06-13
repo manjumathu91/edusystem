@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState,useContext,useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { Search, ChevronDown, Upload, Edit2,Camera, X } from 'lucide-react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import { StudentContext } from '../context/StudentContext';
 const UserManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,87 +16,79 @@ const UserManagement = () => {
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isStaffParentModalOpen, setIsStaffParentModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('Students');
+  const [search, setSearch] = useState("");
+  const { students, setStudents, users, setUsers,setActivities,addStudent } = useContext(StudentContext);
   const [modalTitle, setModalTitle] = useState('Add New Student');
-  const [students,setStudents] = useState([
-    { id: 'STU-24001', name: 'Aliya',type: 'Students', email: 'aliaya.j@example.com', grade: 'Grade 5',section: 'A', guardian: 'Ramasamy',relation: 'Father', status: 'Active', date: '15/24/2023' },
-    { id: 'STU-24002', name: 'Sarawathi',type: 'Students', email: 'saras.w@example.com', grade: 'Grade 7',section: 'B', guardian: 'Renuka',relation: 'Mother', status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24003', name: 'Amudhan ',type: 'Students', email: 'amudhu.j@example.com', grade: 'Grade 8',section: 'A', guardian: 'Michael Johnson',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24004', name: 'Sarth',type: 'Students', email: 'sa.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Emma', relation: 'Mother',status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24005', name: 'Rohini',type: 'Students', email: 'rohini.j@example.com', grade: 'Grade 9',section: 'A', guardian: 'Johnson',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24006', name: 'Santhosh',type: 'Students', email: 'sarahosh.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Williams', relation: 'Mother',status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24007', name: 'Arul',type: 'Students', email: 'arul.j@example.com', grade: 'Grade 8',section: 'A', guardian: 'Mich Johns',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24008', name: 'Swan',type: 'Students', email: 'swan.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Mahalakshmi',relation: 'Mother', status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24009', name: 'Ramo',type: 'Students', email: 'ramo.j@example.com', grade: 'Grade 5',section: 'A', guardian: 'Michael ',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24010', name: 'Nithya',type: 'Students', email: 'niya.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Soniya', relation: 'Mother',status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24011', name: 'Ayura',type: 'Students', email: 'ayura.j@example.com', grade: 'Grade 5',section: 'A', guardian: 'Rajasekar',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24012', name: 'selvam',type: 'Students', email: 'selvam.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Emmam', relation: 'Mother', status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24013', name: 'Allis',type: 'Students', email: 'alex.j@example.com', grade: 'Grade 6',section: 'A', guardian: 'Babu',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
-    { id: 'STU-24014', name: 'Somya',type: 'Students', email: 'sowh.w@example.com', grade: 'Grade 6',section: 'B', guardian: 'Mani',  relation: 'Mother',status: 'Inactive', date: 'Oct 22, 2023' },
-    { id: 'STU-24015', name: 'latha',type: 'Students', email: 'latha.j@example.com', grade: 'Grade 5',section: 'A', guardian: 'Chelldurai',relation: 'Father', status: 'Active', date: 'Oct 24, 2023' },
- ]);
-    const [users, setUsers] = useState([
-    { id: 'STF-101', name: 'Ravi', type: 'Staff', email: 'ravi@school.com', phone: '9876543210', dept: 'Math' },
-    { id: 'STF-102', name: 'Rajesh', type: 'Staff', email: 'ravi@school.com', phone: '9876543210', dept: 'Math' },
-    { id: 'STF-103', name: 'Priya', type: 'Staff', email: 'ravi@school.com', phone: '9876543210', dept: 'Math' },
-    { id: 'PAR-001', name: 'Devi', type: 'Parents', email: 'devi@gmail.com', phone: '9988734655' },
-    { id: 'PAR-002', name: 'Niranjan', type: 'Parents', email: 'devi@gmail.com', phone: '9688776634' },
-    { id: 'PAR-003', name: 'Veerasamy', type: 'Parents', email: 'devi@gmail.com', phone: '9888776655' }
-  ]);
+  const nameRef = useRef();
+  const gradeRef = useRef();
+    
   const handleEditClick = (student) => {
   setEditingStudent(student); 
   setFormData(student);       
   setIsModalOpen(true);     
 };
-  // Excel Import Function
-    const handleFileUpload = (e) => {
+  const handleFileUpload = (e) => {
   const file = e.target.files[0];
-  console.log("Uploaded file:", file);
   if (!file) return;
-  const reader = new FileReader();
 
+  const reader = new FileReader();
   reader.onload = (event) => {
     const data = new Uint8Array(event.target.result);
     const workbook = XLSX.read(data, { type: 'array' });
     const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
-   // Duplicate check pannura logic inga thaan
-    setStudents((prev) => {
-      const newEntries = jsonData.filter((newItem) => 
-      
-        !prev.some((existingItem) => existingItem.id === newItem.id)
-      );
-      
-      const duplicates = jsonData.length - newEntries.length;
+    // 1. எந்த லிஸ்ட்டில் செக் பண்ண வேண்டும் என்பதை முடிவு செய்கிறோம் (Students or Users)
+    const currentList = activeTab === 'Students' ? students : users;
+    const setterFunc = activeTab === 'Students' ? setStudents : setUsers;
 
-      // மெசேஜ் காட்டுகிறோம்
-      if (newEntries.length > 0) {
-        alert(`New Students ${newEntries.length}succesful added!`);
-      }
-      
-      if (duplicates > 0) {
-        alert(`${duplicates} Student detail already exsists.`);
-      }
+    // 2. டூப்ளிகேட் செக்கிங் லாஜிக்
+    const newEntries = [];
+    let duplicateCount = 0;
 
-      return [...prev, ...newEntries];
+    jsonData.forEach((newItem) => {
+      // ID இருக்கிறதா என்று பார்க்கிறோம்
+      const isDuplicate = currentList.some((existingItem) => existingItem.id === newItem.id);
+      
+      if (isDuplicate) {
+        duplicateCount++;
+      } else {
+        newEntries.push({ ...newItem, type: activeTab });
+      }
     });
+
+    // 3. டேட்டாவை சேமிக்கிறோம்
+    if (newEntries.length > 0) {
+      setterFunc((prev) => [...prev, ...newEntries]);
+    }
+
+    // 4. ரிசல்ட் மெசேஜ்
+    if (duplicateCount > 0) {
+      alert(`${duplicateCount} items already exist and were skipped. ${newEntries.length} new items added.`);
+    } else {
+      alert(`${newEntries.length} items added successfully!`);
+    }
   };
   reader.readAsArrayBuffer(file);
 };
   // 1. SEARCH & FILTER FUNCTIONALITY
-const filteredStudents = students.filter((s) => {
-  const name = s.name || '';
-  const id = s.id || '';
-    const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          s.id.toLowerCase().includes(searchTerm.toLowerCase());
-    const fullGrade = `${s.grade} - ${s.section}`;
+const filteredStudents = useMemo(() => {
+  if (!students) return [];
+  
+  return students.filter((s) => {
+    const name = (s.name || '').toLowerCase();
+    const id = (s.id || '').toLowerCase();
+    const search = (searchTerm || '').toLowerCase();
+
+    const matchesSearch = name.includes(search) || id.includes(search);
     const matchesGrade = gradeFilter === 'All Grades' || s.grade === gradeFilter;
     const matchesStatus = statusFilter === 'All Status' || s.status === statusFilter;
-    const matchesTab = s.type === activeTab;
+    const matchesTab = s.type === 'Students';
+
     return matchesSearch && matchesGrade && matchesStatus && matchesTab;
   });
+}, [students, searchTerm, gradeFilter, statusFilter, activeTab]);
   // 2. DELETE FUNCTIONALITY
   const handleDeleteStudent = (id) => {
-  // உறுதிப்படுத்துதல் (Confirmation)
   if (window.confirm("Are want to Delete Student Details?")) {
     setStudents(students.filter((student) => student.id !== id));
   }
@@ -126,47 +119,47 @@ const filteredStudents = students.filter((s) => {
     setErrors(tempErrors);
     return Object.keys(tempErrors).length === 0;
   };
+const handleAddStudent = (e) => {
+  e.preventDefault();
 
-  const handleAddStudent = (e) => {
-    e.preventDefault();
-    // 1. முதல்ல டூப்ளிகேட் செக் பண்ணுங்க
-  
-    if (validate()) {
-      const newStudent = {
-        id: `STU-${Math.floor(10000 + Math.random() * 90000)}`,
-        name: `${formData.firstName} ${formData.lastName}`,
-        type:'Students',
-        email: formData.email,
-        grade: formData.grade,
-        section: formData.section,
-        guardian: formData.guardianName,
-        relation: formData.relation,
-        status: 'Active',
-        date: new Date().toLocaleDateString()
-      };
-      const isDuplicate = students.some(student => 
-    (formData.id && student.id === formData.id) || 
+  // 1. முதல்ல டூப்ளிகேட் செக் பண்ணுங்க
+  const isDuplicate = students.some(student => 
     (formData.email && student.email === formData.email)
   );
 
   if (isDuplicate) {
-    alert("Student Id and Email Already exsists!");
+    alert("Student with this Email already exists!");
     return;
   }
-      setStudents([...students, { 
-    ...formData, 
-    id: formData.id || `STU-${Math.floor(Math.random() * 90000)}` 
-  }]);
-  setStudents([...students, newStudent]);
-      setIsModalOpen(false);
-      setFormData({ firstName: '', lastName: '', email: '', phone: '', dob: '', grade: '', section: '', guardian: '' });
-    }
-  };
-  const handleImageChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setImage(URL.createObjectURL(e.target.files[0]));
-    }
-  };
+
+  if (validate()) {
+    const newStudent = {
+      id: `STU-${Math.floor(10000 + Math.random() * 90000)}`,
+      name: `${formData.firstName} ${formData.lastName}`,
+      firstName: formData.firstName, // இதை சேர்த்தால் தான் Context-ல் பெயர் சரியாக வரும்
+      lastName: formData.lastName,
+      type: 'Students',
+      email: formData.email,
+      grade: formData.grade,
+      section: formData.section,
+      guardian: formData.guardianName,
+      status: 'Active',
+      date: new Date().toLocaleDateString()
+    };
+
+    addStudent(newStudent);
+    setIsModalOpen(false);
+    setFormData({ firstName: '', lastName: '', email: '', grade: '', section: '', guardianName: '' });
+  }
+};
+
+// Image change-ல இருந்து setActivities-ஐ நீக்கிவிடுங்கள்
+const handleImageChange = (e) => {
+  if (e.target.files && e.target.files[0]) {
+    setImage(URL.createObjectURL(e.target.files[0]));
+  }
+};
+  
   const handleUpdateStudent = () => {
   
   setStudents(students.map((student) => 
@@ -677,3 +670,4 @@ return (
   );
 };
 export default UserManagement;
+

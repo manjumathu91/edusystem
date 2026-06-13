@@ -8,7 +8,9 @@ const Header = () => {
   const role = localStorage.getItem('userRole'); 
 
   // ரோலை பொறுத்து பெயர் மற்றும் போட்டோவை முடிவு செய்கிறோம்
-  const name = role === 'Admin' ? 'Manju Chelladurai' : 'Sanjana Babu';
+  const name = role === 'Admin' ? 'Manju Chelladurai' : 
+             role === 'Teacher' ? 'Sanjana Babu' : 
+             'MathuPriya';
   const profilePic = role === 'Admin' ? adminProfile : teacherProfile;
 
   return (

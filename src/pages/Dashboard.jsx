@@ -1,4 +1,6 @@
-import React,{useState} from 'react';
+import React,{useState,useContext} from 'react';
+import { StudentContext } from '../context/StudentContext';
+import StudentModal from '../components/StudentModal';
 import { Users, GraduationCap, BookOpen, DollarSign, CheckCircle2, X } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -14,11 +16,34 @@ const feeData = [
 ];
 
 const Dashboard = () => {
+  const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
+  const { isModalOpen, setIsModalOpen } = useContext(StudentContext);
+  const { students, setStudents,addAnnouncement,announcements } = useContext(StudentContext);
+  const { activities, setActivities} = useContext(StudentContext);
+  const [isAnnounceOpen, setIsAnnounceOpen] = useState(false);
+  const [newMsg, setNewMsg] = useState("");
+  const openModal = () => setIsStudentModalOpen(true);
+  const closeModal = () => setIsStudentModalOpen(false);
   const [approvals, setApprovals] = useState([
   { id: 1, name: "Sarah Connor - Medical leave" },
   { id: 2, name: "John Doe - Half day leave" },
   { id: 3, name: "Alice - Field trip request" }
 ]);
+const handleAddStudent = () => {
+  // 1. மோடாலை ஓபன் செய் (UI)
+  setIsModalOpen(true); 
+
+  // 2. டேட்டாவை Context-க்கு அனுப்பு (இதுதான் டேபிளையும் ஆக்டிவிட்டியையும் அப்டேட் செய்யும்)
+  
+  
+  // 3. மோடாலை மூடு
+  
+  };
+const handleImageChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setImage(URL.createObjectURL(e.target.files[0]));
+    }
+  };
 const handleAction = (id, actionType) => {
   // டேட்டாவை நீக்குவதற்கு முன்னால் மெசேஜ் காட்டலாம்
   const actionMessage = actionType === 'Approve' ? "Request Approved!" : "Request Rejected!";
@@ -29,10 +54,62 @@ const handleAction = (id, actionType) => {
   // பிறகு டேட்டாவை நீக்கவும்
   setApprovals(approvals.filter(item => item.id !== id));
 };
+const { addStudent } = useContext(StudentContext);
+const handleFormSubmit = () => {
+    const newStudent = { /* உங்கள் ஃபார்ம் டேட்டா */ };
+    addStudent(newStudent); // ஒரே பங்க்ஷன், ரெண்டு இடத்தையும் அப்டேட் பண்ணிடும்!
+};
   return (
     <div className="p-6 space-y-6">
       <h1 className="text-2xl font-bold">Dashboard</h1>
+             <div className="flex flex-wrap justify-between items-center">
+        <p className="text-xl">Mangage our dashboard currently access records</p>
+        <div className="flex gap-3">
+          <button onClick={() => handleAddStudent()} className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 transition">
+            + Add Student
+          </button>
+          {isModalOpen && <StudentModal />}
+          <button onClick={() => setIsAnnounceOpen(true)} className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
+            + New Announcement
+          </button>
+          {isAnnounceOpen && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+      <h2 className="text-xl font-bold mb-4">Post New Announcement</h2>
+      
+      <textarea
+        className="w-full border border-gray-200 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        placeholder="Type your announcement here..."
+        rows="4"
+        value={newMsg}
+        onChange={(e) => setNewMsg(e.target.value)}
+      ></textarea>
 
+      <div className="flex gap-3 mt-6">
+        <button 
+          onClick={() => setIsAnnounceOpen(false)}
+          className="flex-1 py-3 text-gray-500 font-medium hover:bg-gray-50 rounded-2xl"
+        >
+          Cancel
+        </button>
+        <button 
+          onClick={() => {
+            if(newMsg.trim()) {
+              addAnnouncement(newMsg); // Context-க்கு மெசேஜ் போகும்
+              setNewMsg(""); // மெசேஜ் பாக்ஸை காலி பண்ணும்
+              setIsAnnounceOpen(false); // மோடலை மூடும்
+            }
+          }}
+          className="flex-1 py-3 bg-indigo-600 text-white font-medium rounded-2xl shadow-lg shadow-indigo-200"
+        >
+          Post Announcement
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+        </div>
+      </div>
       {/* 1. Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
@@ -81,41 +158,42 @@ const handleAction = (id, actionType) => {
     <h3 className="font-bold text-lg mb-4">Recent Activity</h3>
     <p className="text-gray-400 text-xs mb-4">Live update from today</p>
     <div className="space-y-4">
-      {[
-        { name: "Liam smith admitted to Grade 5", time: "3 minutes ago" },
-        { name: "Emily Brown paid fee for Term 1", time: "12 minutes ago" },
-        { name: "Emily Brown admitted to Grade 6", time: "25 minutes ago" }
-      ].map((act, i) => (
-        <div key={i} className="flex gap-3 items-center">
-          <div className="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600">👤</div>
-          <div>
-            <p className="text-sm font-medium">{act.name}</p>
-            <p className="text-[10px] text-gray-400">{act.time}</p>
-          </div>
-        </div>
-      ))}
+  {activities.map((act, i) => (
+  <div key={i} className="flex gap-3 items-center">
+    <div className="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600">👤</div>
+    <div>
+      {/* இங்கே act.message என்பதற்கு பதிலாக act.name என்று மாற்றவும் */}
+      <p className="text-sm font-medium">{act.message}</p> 
+      <p className="text-[10px] text-gray-400">{act.time}</p>
+    </div>
+  </div>
+))}
     </div>
   </div>
 
   {/* Alert */}
-  <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-    <div className="flex justify-between items-center mb-4">
-      <h3 className="font-bold text-lg">Alert</h3>
-      <span className="bg-red-100 text-red-600 text-[10px] px-2 py-1 rounded-full">4 New</span>
-    </div>
-    <p className="text-gray-400 text-xs mb-4">4 unread notifications</p>
-    <div className="space-y-3">
-      <div className="p-3 bg-blue-50 rounded-2xl flex gap-3">
-        <div className="text-blue-500">🔔</div>
-        <p className="text-xs text-gray-600 font-medium">New Admission Request for Grade 5</p>
-      </div>
-      <div className="p-3 bg-amber-50 rounded-2xl flex gap-3">
-        <div className="text-amber-500">⚠️</div>
-        <p className="text-xs text-gray-600 font-medium">Fee payment overdue for 12 students</p>
-      </div>
-    </div>
+  
+{/* Alert Section */}
+<div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+  <div className="flex justify-between items-center mb-4">
+    <h3 className="font-bold text-lg">Alert</h3>
+    <span className="bg-red-100 text-red-600 text-[10px] px-2 py-1 rounded-full">
+      {activities.length} New
+    </span>
   </div>
-
+  <p className="text-gray-400 text-xs mb-4">{activities.length} unread notifications</p>
+  
+  <div className="space-y-3">
+    {/* Context-ல் இருந்து activities-ஐ எடுத்து லூப் பண்றோம் */}
+    {announcements.map((ann) => (
+    <div key={ann.id} className="p-3 bg-blue-50 rounded-2xl flex gap-3 items-center border border-blue-100">
+      <div className="text-blue-500 bg-white p-2 rounded-full shadow-sm">🔔</div>
+      <p className="text-xs text-gray-600 font-medium">{ann.message}</p>
+      
+    </div>
+    ))}
+  </div>
+</div>
   {/* Pending Approvals */}
   <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
     <div className="flex justify-between items-center mb-4">
@@ -151,7 +229,9 @@ const handleAction = (id, actionType) => {
   </div>
 </div>
 
+ 
   );
 };
+
 
 export default Dashboard;

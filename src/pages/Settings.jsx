@@ -4,6 +4,8 @@ import { Upload, Save, Eye } from 'lucide-react';
 const Settings = () => {
   const [activeTab, setActiveTab] = useState('School Profile');
   const tabs = ['School Profile', 'Roles & permission', 'Academic Year', 'Integration'];
+  const [isSaving, setIsSaving] = useState(false);
+  const [errors, setErrors] = useState({});
   const [permissions, setPermissions] = useState({
     Dashboard: { Admin: true, Teacher: true, Staff: true, Parent: true },
     'User Management': { Admin: true, Teacher: false, Staff: false, Parent: false },
@@ -13,6 +15,26 @@ const Settings = () => {
     Reports: { Admin: true, Teacher: true, Staff: false, Parent: false },
     Documents: { Admin: true, Teacher: true, Staff: true, Parent: true },
   });
+  const [academicYears, setAcademicYears] = useState([
+  { id: 1, year: '2025-2026', range: '2025/08/01 - 2026/06/30', status: 'Current', color: 'bg-green-100 text-green-700' },
+  { id: 2, year: '2024-2025', range: '2024/08/01 - 2025/06/30', status: 'Past', color: 'bg-gray-100 text-gray-500' },
+]);
+  const handleAddYear = () => {
+  // கடைசி வருடம் என்னவென்று கண்டுபிடித்து, அதிலிருந்து அடுத்த வருடத்தை உருவாக்குங்கள்
+  const lastYear = academicYears[0]; // லிஸ்ட்டில் முதலாவதாக இருப்பது லேட்டஸ்ட் வருடம்
+  const nextYearStart = parseInt(lastYear.year.split('-')[1]); // 2026
+  const nextYearEnd = nextYearStart + 1; // 2027
+  
+  const newYear = {
+    id: Date.now(), // ஒவ்வொரு முறையும் புது ID
+    year: `${nextYearStart}-${nextYearEnd}`, // டைனமிக்காக வருடம் மாறும்
+    range: `${nextYearStart}/08/01 - ${nextYearEnd}/06/30`,
+    status: 'Upcoming',
+    color: 'bg-blue-100 text-blue-700'
+  };
+  
+  setAcademicYears([newYear, ...academicYears]); // புதிய வருடத்தை முன்னால் சேர்க்கும்
+};
  const [schoolProfile, setSchoolProfile] = useState({
     name: '',
     email: '',
@@ -41,11 +63,47 @@ const Settings = () => {
     }));
   };
   // இந்த பங்க்ஷனை உங்க கோடுல சேர்த்துடுங்க
-const handleSave = () => {
-  localStorage.setItem('schoolProfile', JSON.stringify(schoolProfile));
-  alert("Settings Saved Successfully!");
-};
+  const handleSave = () => {
+  const newErrors = {};
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  // 1. Validation
+  if (!emailRegex.test(schoolProfile.email)) {
+    newErrors.email = "Invalid email format!";
+  }
+  if (schoolProfile.phone.length < 10) {
+    newErrors.phone = "Phone number must be 10 digits!";
+  }
+
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  }
+
+  // 2. Saving Process
+  setErrors({});
+  setIsSaving(true);
+
+  try {
+    const settingsData = {
+      profile: schoolProfile,
+      permissions: permissions,
+      updatedAt: new Date().toLocaleString()
+    };
+    
+    localStorage.setItem('edusmart_settings', JSON.stringify(settingsData));
+    
+    setTimeout(() => {
+      setIsSaving(false);
+      alert("Settings saved successfully!");
+    }, 1500);
+
+  } catch (error) {
+    console.error("Error saving data:", error);
+    setIsSaving(false);
+    alert("Failed to save settings. Please try again.");
+  }
+};
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-1">Settings</h1>
@@ -92,12 +150,14 @@ const handleSave = () => {
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-gray-700">Email</label>
           <input type="email"name="email" value={schoolProfile.email} onChange={handleChange} placeholder="hfdauiskf2@gmial.com" className="p-3 border rounded-xl outline-none focus:border-blue-500" />
+          {errors.email && <p className="text-red-500 text-xs">{errors.email}</p>}
         </div>
 
         {/* Phone */}
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-gray-700">Phone</label>
           <input type="text"name="phone" value={schoolProfile.phone} onChange={handleChange} placeholder="8493208402q" className="p-3 border rounded-xl outline-none focus:border-blue-500" />
+          {errors.phone && <p className="text-red-500 text-xs">{errors.phone}</p>}
         </div>
 
         {/* Website */}
@@ -115,8 +175,8 @@ const handleSave = () => {
 
       {/* Save Button */}
       <div className="mt-8">
-        <button onClick={handleSave} className="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors">
-          Save Changes
+        <button onClick={handleSave} disabled={isSaving} className="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+          {isSaving ? "Saving..." : "Save Changes"}
         </button>
       </div>
     </div>
@@ -167,19 +227,15 @@ const handleSave = () => {
         <h2 className="text-xl font-bold">Academic Years</h2>
         <p className="text-gray-500 text-sm">Manage school academic year calendar</p>
       </div>
-      <button className="bg-blue-600 text-white px-6 py-2 rounded-xl flex items-center gap-2 hover:bg-blue-700">
+      <button onClick={handleAddYear} className="bg-blue-600 text-white px-6 py-2 rounded-xl flex items-center gap-2 hover:bg-blue-700">
         + Add Year
       </button>
     </div>
 
     {/* Academic Year List */}
     <div className="space-y-4">
-      {[
-        { year: '2025-2026', range: '2025/08/01 - 2026/06/30', status: 'Current', color: 'bg-green-100 text-green-700' },
-        { year: '2024-2025', range: '2024/08/01 - 2025/06/30', status: 'Past', color: 'bg-gray-100 text-gray-500' },
-        { year: '2023-2024', range: '2023/08/01 - 2024/06/30', status: 'Past', color: 'bg-gray-100 text-gray-500' },
-      ].map((item, index) => (
-        <div key={index} className="flex flex-wrap items-center justify-between p-5 border rounded-2xl border-gray-200">
+      {academicYears.map((item) => (
+    <div key={item.id} className="flex flex-wrap items-center justify-between p-5 border rounded-2xl border-gray-200">
           <div className="flex items-center gap-4">
             <div className="bg-blue-50 p-3 rounded-xl text-blue-600">
               {/* Icon Placeholder */}

@@ -11,11 +11,11 @@ const Documents = () => {
     { title: 'Other files', val: '4' },
   ];
 
-  const docList = [
-    { name: 'Enrollment Certificate - Liam Smith', meta: 'Liam smith . 2026-03-01 . 245KB . By Admin Office', tag: 'Certificates' },
-    { name: 'Grade 6 Report Card - Emily Brown', meta: 'Emily Brown . 2026-02-28 . 180KB . By Robert Chen', tag: 'Report Card' },
-    { name: 'School Calendar 2026', meta: '2026-01-10 . 520KB . By Principal', tag: 'Other' },
-  ];
+  const [documents, setDocuments] = useState([
+    { id: 1, name: 'Enrollment Certificate - Liam Smith', meta: 'Liam smith . 2026-03-01 . 245KB . By Admin Office', tag: 'Certificates' },
+    { id: 2, name: 'Grade 6 Report Card - Emily Brown', meta: 'Emily Brown . 2026-02-28 . 180KB . By Robert Chen', tag: 'Report Card' },
+    { id: 3, name: 'School Calendar 2026', meta: '2026-01-10 . 520KB . By Principal', tag: 'Other' },
+  ]);
 
   const certificatesData = [
     { title: 'Merit Certificate', name: 'Emily Brown', date: '2026-03-15', tag: 'Merit', color: 'bg-yellow-50 text-yellow-700', border: 'border-yellow-200' },
@@ -48,8 +48,19 @@ const Documents = () => {
 };
 const handleDownload = (certName) => {
   // இங்கே உங்கள் டவுன்லோட் லாஜிக் அல்லது API கால் கொடுக்கலாம்
-  alert(`${certName} டவுன்லோட் செய்யப்படுகிறது...`);
+  alert(`${certName} Downloading...`);
   // உதாரணத்திற்கு: window.open('certificate_url', '_blank');
+};
+// நீக்கும் பங்க்ஷன்
+const handleDelete = (id) => {
+  if (window.confirm("Do You Want to delete this document?")) {
+    setDocuments(prevDocs => prevDocs.filter(doc => doc.id !== id));
+  }
+};
+
+// டவுன்லோட் பங்க்ஷன்
+const handleFileDownload = (docName) => {
+  alert(`${docName} Downloding...`);
 };
 
   return (
@@ -112,22 +123,34 @@ const handleDownload = (certName) => {
         </div>
       ) : (
         <div className="bg-white rounded-2xl border shadow-sm">
-          {docList.map((d, i) => (
-            <div key={i} className="flex items-center justify-between p-6 border-b last:border-0">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-red-50 text-red-500 rounded-lg"><FileText /></div>
-                <div>
-                  <p className="font-bold">{d.name}</p>
-                  <p className="text-xs text-gray-400">{d.meta}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="px-4 py-1 bg-teal-50 text-teal-600 rounded-full text-xs font-bold">{d.tag}</span>
-                <Download size={18} className="text-gray-400 cursor-pointer" />
-                <Trash2 size={18} className="text-red-400 cursor-pointer" />
-              </div>
-            </div>
-          ))}
+          {documents.map((d, i) => (
+  <div key={d.id} className="flex flex-wrap items-center justify-between p-6 border-b">
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="p-3 bg-red-50 text-red-500 rounded-lg"><FileText /></div>
+      <div>
+        <p className="font-bold">{d.name}</p>
+        <p className="text-xs text-gray-400">{d.meta}</p>
+      </div>
+    </div>
+    <div className="flex items-center gap-4">
+      <span className="px-4 py-1 bg-teal-50 text-teal-600 rounded-full text-xs font-bold">{d.tag}</span>
+      
+      {/* Download பட்டன் */}
+      <Download 
+        size={18} 
+        className="text-gray-400 cursor-pointer hover:text-blue-600" 
+        onClick={() => handleFileDownload(d.name)} 
+      />
+      
+      {/* Delete பட்டன் */}
+      <Trash2 
+        size={18} 
+        className="text-red-400 cursor-pointer hover:text-red-600" 
+        onClick={() => handleDelete(d.id)} 
+      />
+    </div>
+  </div>
+))}
         </div>
       )}
     </div>

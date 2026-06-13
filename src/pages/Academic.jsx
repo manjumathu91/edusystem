@@ -167,6 +167,15 @@ const filteredSubjects = subjectList.filter((sub) => {
  />
                 </div>
               </div>
+              <div>
+  <label className="text-xs text-gray-500">Students Count</label>
+  <input 
+    type="number" 
+    placeholder="Enter number of students" 
+    className="w-full border p-2 rounded-lg mt-1" 
+    onChange={(e) => setNewClass({...newClass, studentsCount: e.target.value})} 
+  />
+</div>
               
               <div>
                 <label className="text-xs text-gray-500">Room</label>
@@ -301,9 +310,44 @@ const filteredSubjects = subjectList.filter((sub) => {
   <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
     <div className="bg-white p-8 rounded-3xl w-full max-w-lg shadow-xl">
       <h2 className="text-xl font-bold mb-6">Edit Class</h2>
-      {/* இன்புட்கள் எல்லாம் Add Class மாடலில் இருப்பது போலவே அப்படியே இருக்கட்டும் */}
-      {/* ... (Grade, Section, Room, Teacher இன்புட்கள் இங்கே வரும்) ... */}
-      
+      <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-gray-500">Grade </label>
+                  <select className="w-full border p-2 rounded-lg mt-1"onChange={(e) => setNewClass({...newClass, grade: e.target.value})}>
+                    <option>Select Grade</option>
+                    <option>Grade 5</option>
+                    <option>Grade 6</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-500">Section</label>
+                  <input type="text" placeholder="A,B,C..." className="w-full border p-2 rounded-lg mt-1"onChange={(e) => setNewClass({...newClass, section: e.target.value})}
+ />
+                </div>
+              </div>
+              <div>
+  <label className="text-xs text-gray-500">Students Count</label>
+  <input 
+    type="number" 
+    placeholder="Enter number of students" 
+    className="w-full border p-2 rounded-lg mt-1" 
+    onChange={(e) => setNewClass({...newClass, studentsCount: e.target.value})} 
+  />
+</div>
+              
+              <div>
+                <label className="text-xs text-gray-500">Room</label>
+                <input type="text" placeholder="eg Room 101" className="w-full border p-2 rounded-lg mt-1" onChange={(e) => setNewClass({...newClass, room: e.target.value})} />
+              </div>
+              
+              <div>
+                <label className="text-xs text-gray-500">Class Teacher</label>
+                <input type="text" placeholder="Teacher Name" className="w-full border p-2 rounded-lg mt-1" onChange={(e) => setNewClass({...newClass, teacher: e.target.value})}
+ />
+              </div>
+            </div>
+
       <div className="flex gap-3 mt-8 justify-end">
         <button onClick={() => setIsEditModalOpen(false)} className="px-6 py-2 border rounded-xl">Cancel</button>
         <button onClick={handleUpdateClass} className="px-6 py-2 bg-blue-600 text-white rounded-xl">Update Class</button>

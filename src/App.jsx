@@ -20,10 +20,17 @@ import Assignment from './pages/teacher/Assignment';
 import ExamsMarks from './pages/teacher/ExamsMarks';
 import Messages from './pages/teacher/Messages';
 import TeacherSettings from './pages/teacher/TeacherSettings';
+import { StudentProvider } from './context/StudentContext';
+import StudentModal from './components/StudentModal';
+import ParentDashboard from './pages/parent/ParentDashboard';
+import ParentAttendance from './pages/parent/ParentAttendance';
+import FeesActivity from './pages/parent/FeesActivity';
+import ParentMessages from './pages/parent/ParentMessages';
 function App() {
   const [isOpen, setIsOpen] = useState(false);
   const role = localStorage.getItem('userRole');
   return (
+    <StudentProvider>
     <Router>
       <Routes>
         {/* 1. லாகின் பக்கம் (Layout-க்கு வெளியே) */}
@@ -64,6 +71,14 @@ function App() {
     
   </>
                 )}
+                {role === 'Parent' && (
+  <>
+    <Route path="/dashboard" element={<ParentDashboard />} />
+    <Route path="/attendance" element={<ParentAttendance />} />
+    <Route path="/fees-activity" element={<FeesActivity />} />
+    <Route path="/messages" element={<ParentMessages />} />
+  </>
+)}
         <Route path="*" element={<Navigate to="/dashboard" />} />
        </Routes>
       </Layout>
@@ -73,6 +88,7 @@ function App() {
         } />
       </Routes>
     </Router>
+    </StudentProvider>
   );
 }
 

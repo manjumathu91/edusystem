@@ -13,7 +13,7 @@ const performanceData = [
   { name: 'Jan', Avg: 70, Top: 88 }, { name: 'Feb', Avg: 75, Top: 90 },
 ];
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-4 bg-gray-50 min-h-screen">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-800">Welcome Back, Sanju!</h1>

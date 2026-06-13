@@ -1,6 +1,7 @@
 import React from 'react';
 import AdminSidebar from './AdminSidebar';   // உங்கள் அட்மின் சைடுபார் கோப்பு
 import TeacherSidebar from './TeacherSidebar';
+import ParentSidebar from './ParentSidebar';
 import AIAssistantButton from './AIAssistantButton'; // உங்கள் டீச்சர் சைடுபார் கோப்பு
 import Header from './AdminHeader';                // பொதுவான ஹெடர்
 import { Menu } from 'lucide-react';
@@ -14,6 +15,9 @@ const Layout = ({ children, isOpen, setIsOpen, role }) => {
         <AdminSidebar isOpen={isOpen} toggleSidebar={() => setIsOpen(!isOpen)} />
       ) : (
         <TeacherSidebar isOpen={isOpen} toggleSidebar={() => setIsOpen(!isOpen)} />
+      )}
+      {role === 'Parent' && (
+        <ParentSidebar isOpen={isOpen} toggleSidebar={() => setIsOpen(!isOpen)} />
       )}
       
       <main className="flex-1 bg-[#F7FBF9] lg:ml-64 overflow-x-hidden">
